@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    image: image-search:local
+    ports:
+      - "8787:8787"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
