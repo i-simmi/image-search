@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Hono, type Context, type Next } from "hono";
+import { serveStatic } from "@hono/node-server/serve-static";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
@@ -14,7 +15,7 @@ import { interpretRoute } from "./routes/interpret.ts";
 import { photosRoute } from "./routes/photos.ts";
 
 export interface AppDeps {
-  config: Pick<Config, "corsOrigins" | "trustProxy" | "maxBodyBytes" | "maxDescribeChars">;
+  config: Pick<Config, "corsOrigins" | "trustProxy" | "maxBodyBytes" | "maxDescribeChars" | "webDist">;
   logger: Logger;
   photos: PhotoSource;
   interpreter: InterpretService;
@@ -98,6 +99,16 @@ export function createApp(deps: AppDeps) {
     interpretRoute({ interpreter: deps.interpreter, maxChars: deps.config.maxDescribeChars }),
   );
   app.route("/api/photos", photosRoute({ photos: deps.photos }));
+
+  // With WEB_DIST set, the built page is served from the same origin (the Docker image does this).
+  // Unknown paths under /api stay JSON 404s; any other unknown path gets index.html for the page.
+  if (deps.config.webDist) {
+    const root = deps.config.webDist;
+    app.use("/*", serveStatic({ root }));
+    app.get("*", (c, next) =>
+      c.req.path.startsWith("/api/") ? next() : serveStatic({ root, path: "index.html" })(c, next),
+    );
+  }
 
   app.notFound((c) =>
     c.json(

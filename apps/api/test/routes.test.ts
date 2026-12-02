@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp, type AppDeps } from "../src/app.ts";
 import { createTtlCache } from "../src/cache.ts";
 import { makeConfig, silentLogger, TEST_KEY, fakeFetch, jsonResponse } from "./helpers.ts";
@@ -9,11 +12,14 @@ import { createSampleSource } from "../src/photos/samples.ts";
 import { createUnsplashSource } from "../src/photos/unsplash.ts";
 import type { PhotoSource } from "../src/photos/types.ts";
 
-function buildApp(options: { photos?: PhotoSource; rateLimit?: number; maxBodyBytes?: number } = {}) {
+function buildApp(
+  options: { photos?: PhotoSource; rateLimit?: number; maxBodyBytes?: number; webDist?: string } = {},
+) {
   const config = makeConfig({
     rateLimitPerMinute: options.rateLimit ?? 100,
     maxBodyBytes: options.maxBodyBytes ?? 4096,
     unsplashAccessKey: TEST_KEY,
+    webDist: options.webDist,
   });
   const photos =
     options.photos ??
@@ -152,6 +158,31 @@ describe("GET /api/photos", () => {
     expect(page.total).toBe(1);
     expect(page.photos[0]).toMatchObject({ source: "sample" });
     expect(page.photos[0]?.photographer.name).toBe("Locally generated placeholder");
+  });
+});
+
+describe("serving the built web app", () => {
+  let webDist: string;
+
+  beforeAll(() => {
+    webDist = mkdtempSync(join(tmpdir(), "image-search-web-"));
+    writeFileSync(join(webDist, "index.html"), "<!doctype html><title>page shell</title>");
+  });
+
+  afterAll(() => {
+    rmSync(webDist, { recursive: true, force: true });
+  });
+
+  it("serves the page shell for a page path, but keeps unknown API paths as JSON", async () => {
+    const app = buildApp({ webDist });
+
+    const page = await app.request("/some/page");
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("page shell");
+
+    const api = await app.request("/api/does-not-exist");
+    expect(api.status).toBe(404);
+    expect(await api.json()).toMatchObject({ error: { code: "not_found" } });
   });
 });
 

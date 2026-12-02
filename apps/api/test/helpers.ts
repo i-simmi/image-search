@@ -21,6 +21,7 @@ export function makeConfig(overrides: Partial<Config> = {}): Config {
     rateLimitPerMinute: 20,
     dailySpendCapUsd: 1,
     interpretCacheSeconds: 600,
+    webDist: undefined,
     ...overrides,
   };
 }

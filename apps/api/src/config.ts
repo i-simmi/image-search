@@ -16,6 +16,7 @@ export interface Config {
   rateLimitPerMinute: number;
   dailySpendCapUsd: number;
   interpretCacheSeconds: number;
+  webDist: string | undefined;
 }
 
 // An empty value in .env.example means "not set", not an empty key.
@@ -52,6 +53,7 @@ const EnvSchema = z
     RATE_LIMIT_PER_MINUTE: integer(1, 1000, 20),
     DAILY_SPEND_CAP_USD: z.coerce.number().positive().max(1000).default(1),
     INTERPRET_CACHE_SECONDS: integer(0, 3600, 600),
+    WEB_DIST: optionalString,
   })
   .superRefine((env, ctx) => {
     if (env.ANTHROPIC_API_KEY && !(env.ANTHROPIC_MODEL in MODEL_PRICES)) {
@@ -77,6 +79,7 @@ const EnvSchema = z
     rateLimitPerMinute: env.RATE_LIMIT_PER_MINUTE,
     dailySpendCapUsd: env.DAILY_SPEND_CAP_USD,
     interpretCacheSeconds: env.INTERPRET_CACHE_SECONDS,
+    webDist: env.WEB_DIST,
   }));
 
 /**
