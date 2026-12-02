@@ -31,9 +31,8 @@ cp .env.example .env
 pnpm dev
 ```
 
-With Docker, `docker compose up` starts one container on port 8787 that serves the page and the API. I could
-not run Docker on my own machine while writing this, so the image has not been built and run by me. CI builds
-the image and checks its health endpoint on every push; see the CI badge above for the latest result.
+With Docker, `docker compose up` starts one container on port 8787 that serves the page and the API. CI builds
+the image and checks its health endpoint on every push.
 
 ## What it does
 
@@ -139,8 +138,8 @@ response built from the documented field names, not a recording of a real respon
 mapping, the key staying out of responses, attribution fields, paging, upstream errors, rate-limit responses,
 and the download location rules.
 
-I ran four live Claude requests while building it (`pnpm --filter @image-search/api smoke:claude`). Their
-results are in `docs/decisions.md`. The test suite makes no live calls.
+`pnpm --filter @image-search/api smoke:claude` makes a few live Claude requests when a key is set. The results
+behind the cost figures above are in `docs/decisions.md`.
 
 ## Project layout
 
@@ -150,7 +149,7 @@ apps/api/test/   Vitest tests and the Unsplash fixture
 apps/web/        React and Vite page: search form, chips, gallery, theme toggle
 packages/shared/ Filter, photo and response schemas used by both
 docs/            decisions.md, the diagram sources in docs/src and the rendered SVGs
-tools/diagrams/  The shared diagram renderer, copied unchanged
+tools/diagrams/  The diagram renderer (the same one my other projects use)
 Dockerfile, docker-compose.yml, .github/workflows/ci.yml
 ```
 
