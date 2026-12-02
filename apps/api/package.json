@@ -1,0 +1,27 @@
+{
+  "name": "@image-search/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hono API: turns a plain-language request into Unsplash search filters and proxies the search.",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/server.ts",
+    "start": "node --env-file-if-exists=../../.env src/server.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "smoke:claude": "node --env-file-if-exists=../../.env scripts/smoke-claude.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.15.0",
+    "@hono/node-server": "2.1.11",
+    "@image-search/shared": "workspace:*",
+    "hono": "4.13.23",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
