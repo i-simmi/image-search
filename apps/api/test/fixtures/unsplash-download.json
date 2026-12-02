@@ -1,0 +1,4 @@
+{
+  "_note": "Hand-written to match the documented response of GET /photos/:id/download (a single url field). Not a recording.",
+  "url": "https://images.unsplash.com/photo-0001/download?ixid=fixture&force=true"
+}
